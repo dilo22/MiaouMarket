@@ -1,0 +1,117 @@
+<html>
+  <head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>Miaou Market</title>
+</head>
+
+
+
+<body>
+  <header>
+  
+
+  <div class="top-bar">
+    <div class="left">
+      <img src="img/loupe.png" alt="Recherche">
+
+    </div>
+
+    <div class="logo">
+      <img src="img/logo.png" alt="Logo Miaou Market ">
+      
+    </div>
+
+    <div class="right">
+      <select class="currency">
+        <option>EUR €</option>
+        <option>USD $</option>
+        <option>GBP £</option>
+      </select>
+      <select class="language">
+        <option>Français</option>
+        <option>English</option>
+        <option>العربية</option>
+      </select>
+      
+      <a href="compte/index.html" class="header-account">Compte</a>
+      <a href="panier.html" class="header-cart">Panier</a>
+    </div>
+  </div>
+
+  <nav class="menu">
+    <ul>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="catalogue.html">Catalogue</a></li>
+      <li><a href="le_guide_miaou.html">Le guide Miaou</a></li>
+      <li><a href="#">Actualité</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+</header>
+  <main>
+    <section class="blog-list">
+  <h1>Actualité</h1>
+  <div class="blog-grid" id="blogGrid"></div>
+</section>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/header-account.js"></script>
+<script src="blogs.js"></script>
+<script>
+const grid = document.getElementById("blogGrid");
+
+grid.innerHTML = blogs.map(b => `
+  <article class="blog-card">
+    <a href="article.html?id=${b.id}">
+      <img src="${b.cover}" alt="${b.title}">
+      <div class="blog-card__body">
+        <p class="blog-date">${new Date(b.date).toLocaleDateString("fr-FR")}</p>
+        <h3>${b.title}</h3>
+        <p class="blog-excerpt">${b.excerpt}</p>
+        <span class="blog-read">Lire l’article →</span>
+      </div>
+    </a>
+  </article>
+`).join("");
+</script>
+
+  
+
+  </main>
+<footer>
+  <div class="footer-content">
+
+    <div>
+      <h3>Miaou Market</h3>
+      <p>Accessoires premium pour chats 🐾</p>
+    </div>
+
+    <div>
+      <h4>Liens utiles</h4>
+      <ul>
+        <li>Catalogue</li>
+        <li>Contact</li>
+        <li>FAQ</li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Newsletter</h4>
+      <input type="email" placeholder="Votre email">
+      <button>S'inscrire</button>
+    </div>
+
+  </div>
+
+  <p class="copyright">
+    © 2025 Miaou Market
+  </p>
+</footer>
+
+</body>
+
+</html>

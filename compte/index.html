@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../style.css">
+  <title>Mon compte – Miaou Market</title>
+  <style>
+    .compte-layout { display: flex; gap: 40px; max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    .compte-nav { flex: 0 0 200px; }
+    .compte-nav ul { list-style: none; padding: 0; margin: 0; }
+    .compte-nav a { display: block; padding: 12px 0; color: #1b1b1b; text-decoration: none; border-bottom: 1px solid rgba(0,0,0,0.1); }
+    .compte-nav a:hover { text-decoration: underline; }
+    .compte-nav a.active { font-weight: 600; }
+    .compte-content { flex: 1; }
+    .compte-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    .compte-card h2 { margin: 0 0 16px; font-size: 22px; }
+    .compte-welcome { font-size: 18px; color: #444; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="left"><img src="../img/loupe.png" alt="Recherche"></div>
+      <div class="logo"><a href="../index.html"><img src="../img/logo.png" alt="Logo Miaou Market"></a></div>
+      <div class="right">
+        <select class="currency"><option>EUR €</option></select>
+        <select class="language"><option>Français</option></select>
+        <a href="index.html" class="header-account">Mon compte</a>
+        <a href="../panier.html" class="header-cart">Panier</a>
+      </div>
+    </div>
+    <nav class="menu">
+      <ul>
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="../catalogue.html">Catalogue</a></li>
+        <li><a href="../le_guide_miaou.html">Le guide Miaou</a></li>
+        <li><a href="../actualite.html">Actualité</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <div class="compte-layout">
+      <nav class="compte-nav">
+        <ul>
+          <li><a href="index.html" class="active">Tableau de bord</a></li>
+          <li><a href="profil.html">Informations du compte</a></li>
+          <li><a href="adresses.html">Adresses de livraison</a></li>
+          <li><a href="commandes.html">Historique des commandes</a></li>
+          <li><a href="#" id="logoutLink">Déconnexion</a></li>
+        </ul>
+      </nav>
+      <div class="compte-content">
+        <div class="compte-card">
+          <h2>Tableau de bord</h2>
+          <p class="compte-welcome" id="welcomeText">Chargement…</p>
+        </div>
+        <div class="compte-card">
+          <h2>Accès rapide</h2>
+          <p><a href="../catalogue.html">Voir le catalogue</a></p>
+          <p><a href="../panier.html">Voir mon panier</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-content">
+      <div><h3>Miaou Market</h3><p>Accessoires premium pour chats 🐾</p></div>
+      <div><h4>Liens utiles</h4><ul><li><a href="../catalogue.html">Catalogue</a></li><li><a href="../contact.html">Contact</a></li></ul></div>
+    </div>
+    <p class="copyright">© 2025 Miaou Market</p>
+  </footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/header-account.js"></script>
+  <script>
+    (function(){
+      auth.getCurrentUser().then(function(user){
+        if (!user) { location.href = '../login.html?redirect=compte/index.html'; return; }
+        document.getElementById('welcomeText').textContent = 'Bonjour ' + (user.name || user.email) + ' ! Bienvenue sur votre espace client.';
+      });
+      document.getElementById('logoutLink').addEventListener('click', function(e){
+        e.preventDefault();
+        auth.logout().then(function(){ location.href = '../index.html'; });
+      });
+    })();
+  </script>
+</body>
+</html>

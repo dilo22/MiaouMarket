@@ -1,0 +1,186 @@
+<html>
+  <head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>Miaou Market</title>
+</head>
+
+
+
+<body>
+  <header>
+  
+
+  <div class="top-bar">
+    <div class="left">
+      <img src="img/loupe.png" alt="Recherche">
+
+    </div>
+
+    <div class="logo">
+      <img src="img/logo.png" alt="Logo Miaou Market ">
+      
+    </div>
+
+    <div class="right">
+      <select class="currency">
+        <option>EUR €</option>
+        <option>USD $</option>
+        <option>GBP £</option>
+      </select>
+      <select class="language">
+        <option>Français</option>
+        <option>English</option>
+        <option>العربية</option>
+      </select>
+      
+      <a href="compte/index.html" class="header-account">Compte</a>
+      <a href="panier.html" class="header-cart">Panier</a>
+    </div>
+  </div>
+
+  <nav class="menu">
+    <ul>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="catalogue.html">Catalogue</a></li>
+      <li><a href="le_guide_miaou.html">Le guide Miaou</a></li>
+      <li><a href="actualite.html">Actualité</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+</header>
+  <main>
+    <section class="product-page" id="productPage"></section>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/header-account.js"></script>
+<script src="products.js"></script>
+<script>
+const container = document.getElementById("productPage");
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+const product = products.find(p => p.id === id);
+
+if(!product){
+  container.innerHTML = "<h1>Produit introuvable</h1>";
+} else {
+  const sectionsHTML = (product.longDesc || []).map(s => {
+    if(s.bullets){
+      return `
+        <div class="p-block">
+          <h2>${s.title}</h2>
+          <ul>${s.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        </div>
+      `;
+    }
+    return `
+      <div class="p-block">
+        <h2>${s.title}</h2>
+        <p>${s.text}</p>
+      </div>
+    `;
+  }).join("");
+
+  const specsHTML = (product.specs || []).map(([k,v]) =>
+    `<tr><th>${k}</th><td>${v}</td></tr>`
+  ).join("");
+
+  const inBoxHTML = (product.inBox || []).map(x => `<li>${x}</li>`).join("");
+
+  container.innerHTML = `
+    <div class="p-top">
+
+      <div class="p-gallery">
+        <img class="p-main" id="mainImg" src="${product.images[0] || product.cover}" alt="${product.name}">
+        <div class="p-thumbs">
+          ${(product.images || [product.cover]).map((src,i) => `
+            <button class="p-thumb" type="button" data-src="${src}" aria-label="Voir image ${i+1}">
+              <img src="${src}" alt="">
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="p-info">
+        <h1>${product.name}</h1>
+        <p class="p-price">${product.price.toFixed(2)} €</p>
+        <p class="p-short">${product.shortDesc || ""}</p>
+
+        <button class="p-buy" type="button" id="btnAddCart">Ajouter au panier</button>
+
+        <div class="p-box">
+          <h3>Contenu du pack</h3>
+          <ul>${inBoxHTML}</ul>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="p-details">
+      ${sectionsHTML}
+
+      <div class="p-block">
+        <h2>Caractéristiques techniques</h2>
+        <table class="p-specs">
+          ${specsHTML}
+        </table>
+      </div>
+    </div>
+  `;
+
+  // galerie: changer l'image principale
+  const mainImg = document.getElementById("mainImg");
+  document.querySelectorAll(".p-thumb").forEach(btn => {
+    btn.addEventListener("click", () => {
+      mainImg.src = btn.dataset.src;
+    });
+  });
+  // Ajouter au panier (côté client)
+  const btnAdd = document.getElementById("btnAddCart");
+  if (btnAdd && typeof cart !== "undefined") {
+    btnAdd.addEventListener("click", function() {
+      cart.addItem(product.id, 1, { name: product.name, price: product.price, cover: product.cover }).then(function() {
+        alert("Produit ajouté au panier.");
+      });
+    });
+  }
+}
+</script>
+ </main>
+<footer>
+  <div class="footer-content">
+
+    <div>
+      <h3>Miaou Market</h3>
+      <p>Accessoires premium pour chats 🐾</p>
+    </div>
+
+    <div>
+      <h4>Liens utiles</h4>
+      <ul>
+        <li>Catalogue</li>
+        <li>Contact</li>
+        <li>FAQ</li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Newsletter</h4>
+      <input type="email" placeholder="Votre email">
+      <button>S'inscrire</button>
+    </div>
+
+  </div>
+
+  <p class="copyright">
+    © 2025 Miaou Market
+  </p>
+</footer>
+
+</body>
+
+</html>

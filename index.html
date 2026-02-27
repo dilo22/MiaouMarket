@@ -1,0 +1,482 @@
+<html>
+  <head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>Miaou Market</title>
+</head>
+
+
+
+<body>
+  <header>
+  
+  <div class="top-bar">
+    <div class="left">
+      <img src="img/loupe.png" alt="Recherche">
+
+    </div>
+
+    <div class="logo">
+      <img src="img/logo.png" alt="Logo">
+      
+    </div>
+
+    <div class="right">
+      <select class="currency">
+        <option>EUR €</option>
+        <option>USD $</option>
+        <option>GBP £</option>
+      </select>
+      <select class="language">
+        <option>Français</option>
+        <option>English</option>
+        <option>العربية</option>
+      </select>
+      
+      <a href="compte/index.html" class="header-account">Compte</a>
+      <a href="panier.html" class="header-cart">Panier</a>
+    </div>
+  </div>
+ 
+  <!-- SEARCH BAR (cachée au début) -->
+<div class="header-search" id="headerSearch">
+  <input type="text" placeholder="Recherche...">
+  <button id="closeSearch">✕</button>
+</div>
+
+
+  <nav class="menu">
+    <ul>
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="catalogue.html">Catalogue</a></li>
+      <li><a href="le_guide_miaou.html">Le guide Miaou</a></li>
+      <li><a href="actualite.html">Actualité</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  </header>
+  <main>
+
+    <section class="hero-mini">
+      <h2 class="hero-mini__title">Découvrez nos indispensables pour chats</h2>
+
+      <div class="mm-eyes-wrap" data-mm-eyes aria-hidden="true">
+        <div class="mm-eyes">
+          <div class="mm-eye"><span class="mm-pupil"></span></div>
+          <div class="mm-eye"><span class="mm-pupil"></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="hero-slider" aria-label="Promotions">
+      <div class="hero-slider__track" id="heroTrack">
+
+        <!-- Slide 1 -->
+        <article class="hero-slide is-active" style="--bg:url('img/carroussel-1.png')">
+          <div class="hero-slide__overlay"></div>
+
+          <div class="hero-slide__card">
+            <h2>Le jouet préféré des chats 🐾</h2>
+            <p>Une balle intelligente qui roule, rebondit et stimule l’instinct de chasse pendant des heures.</p>
+            <a class="hero-slide__btn" href="#">Découvrir la balle interactive</a>
+          </div>
+        </article>
+
+        <!-- Slide 2 -->
+        <article class="hero-slide" style="--bg:url('img/carroussel-2.jpg')">
+          <div class="hero-slide__overlay"></div>
+
+          <div class="hero-slide__card">
+            <h2>Le bonheur de votre chat commence ici 🐾</h2>
+            <p>Accessoires intelligents, jouets interactifs - et confort premium pour des chats épanouis.</p>
+            <a class="hero-slide__btn" href="catalogue.html">Découvrir la boutique</a>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- flèches -->
+      <button class="hero-slider__nav hero-slider__nav--prev" id="prevBtn" aria-label="Slide précédent">‹</button>
+      <button class="hero-slider__nav hero-slider__nav--next" id="nextBtn" aria-label="Slide suivant">›</button>
+
+      <!-- points -->
+      <div class="hero-slider__dots" id="heroDots" aria-label="Navigation du slider"></div>
+    </section>à0
+
+    <section class="cat-ticker">
+      <div class="cat-ticker__track" id="catTickerTrack"></div>
+    </section>
+    <section class="why">
+      <div class="why__container">
+
+        <!-- IMAGE -->
+        <div class="why__image">
+          <img src="img/image-1.jpg" alt="Chat heureux Miaou Market">
+        </div>
+
+        <!-- TEXTE -->
+        <div class="why__content">
+          <h2>Pourquoi choisir Miaou Market ?</h2>
+
+          <p>
+            Chez Miaou Market, nous sélectionnons uniquement des accessoires utiles,
+            durables et adorés par les chats.
+          </p>
+
+          <p>
+            Parce qu’ils méritent le meilleur, chaque jour.
+            Nous testons chaque produit pour garantir confort, sécurité et amusement.
+          </p>
+
+          <ul class="why__list">
+            <li>✨ Des produits pratiques et de qualité</li>
+            <li>✨ Pensés pour le bien-être et le jeu</li>
+            <li>✨ Testés et approuvés par de vrais chats</li>
+            <li>✨ Livrés directement chez vous, sans stress</li>
+          </ul>
+
+          <a href="catalogue.html" class="why__btn">Gâter mon chat !</a>
+        </div>
+
+      </div>
+    </section>
+    <section class="home-intro">
+      <h2>
+        Découvrez nos indispensables<br>
+        préférés, testés et approuvés par de<br>
+        vrais chats.
+      </h2>
+    </section>
+
+    <section class="mm-reassurance" role="region" aria-label="Informations de réassurance">
+      <ul class="mm-reassurance__list">
+
+        <li class="mm-reassurance__item">
+          <span class="mm-reassurance__icon">🐾</span>
+          <span>Livraison rapide</span>
+        </li>
+
+        <li class="mm-reassurance__item">
+          <span class="mm-reassurance__icon">🔒</span>
+          <span>Paiement sécurisé</span>
+        </li>
+
+        <li class="mm-reassurance__item">
+          <span class="mm-reassurance__icon">❤️</span>
+          <span>Satisfait ou remboursé</span>
+        </li>
+
+        <li class="mm-reassurance__item">
+          <span class="mm-reassurance__icon">⭐</span>
+          <span>Produits testés par des chats</span>
+        </li>
+
+      </ul>
+    </section>
+
+    <section class="faq">
+      <h2>FAQ</h2>
+
+      <details class="faq-item">
+        <summary>
+          <span class="q">
+            <span class="icon">🚚</span>
+            Quels sont les délais de livraison ?
+          </span>
+          <span class="chev" aria-hidden="true">⌄</span>
+        </summary>
+
+        <div class="faq-content">
+          <p>Nous préparons votre commande sous 24 à 48h.</p>
+          <p>La livraison prend ensuite en moyenne 6 à 10 jours ouvrés selon votre localisation.</p>
+          <p>Vous recevez un numéro de suivi dès l’expédition pour suivre votre colis en temps réel.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span class="q"><span class="icon">🔒</span> Le paiement est-il sécurisé ?</span>
+          <span class="chev" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="faq-content">
+          <p>Oui, les paiements sont sécurisés via un prestataire certifié.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span class="q"><span class="icon">★</span> Vos produits sont-ils adaptés à tous les chats ?</span>
+          <span class="chev" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="faq-content">
+          <p>La plupart oui. Vérifie la fiche produit (taille/âge) pour être sûr.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          <span class="q"><span class="icon">?</span> Pourquoi choisir Miaou Market ?</span>
+          <span class="chev" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="faq-content">
+          <p>Produits sélectionnés, service client réactif, et suivi de commande.</p>
+        </div>
+      </details>
+
+      <section class="newsletter">
+
+        <div class="newsletter-card">
+
+          <!-- TITRE -->
+          <h2 class="newsletter-title">
+            -10% sur ta première commande 🐱
+          </h2>
+
+          <!-- TEXTE -->
+          <p class="newsletter-subtitle">
+            Rejoins Miaou Market et reçois ton code de bienvenue
+            (promis, ton chat approuve)
+          </p>
+
+          <!-- FORMULAIRE -->
+          <form class="newsletter-form" id="newsletterForm">
+            <input type="email" placeholder="Entrer votre email" required>
+            <button type="submit">Miaou, j’en profite</button>
+          </form>
+
+          <!-- MESSAGE SUCCÈS -->
+          <div class="success-message" id="successMessage">
+            <h2>Miaou ! T’es inscrit(e) 🎉</h2>
+            <p>Ton -10% vient d’atterrir dans ta boîte mail. File le récupérer !</p>
+          </div>
+
+        </div>
+
+      </section>
+
+
+
+
+  </main>
+<footer>
+  <div class="footer-content">
+
+    <div>
+      <h3>Miaou Market</h3>
+      <p>Accessoires premium pour chats 🐾</p>
+    </div>
+
+    <div>
+      <h4>Liens utiles</h4>
+      <ul>
+        <li>Catalogue</li>
+        <li>Contact</li>
+        <li>FAQ</li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Newsletter</h4>
+      <input type="email" placeholder="Votre email">
+      <button>S'inscrire</button>
+    </div>
+
+  </div>
+
+  <p class="copyright">
+    © 2025 Miaou Market
+  </p>
+</footer>
+<script>
+const header = document.querySelector("header");
+const searchBar = document.getElementById("headerSearch");
+const closeBtn = document.getElementById("closeSearch");
+
+// ta loupe
+const openBtn = document.querySelector(".left img");
+
+openBtn.addEventListener("click", () => {
+  header.classList.add("search-open");
+  searchBar.classList.add("active");
+});
+
+closeBtn.addEventListener("click", () => {
+  header.classList.remove("search-open");
+  searchBar.classList.remove("active");
+});
+</script>
+
+
+
+<script>
+const items = [
+  "🐾 Livraison rapide • Expédition 24/48h",
+  "🎁 -10% offerts en vous inscrivant à la newsletter",
+  "😻 Nouveautés chaque semaine",
+  "🧶 Accessoires & jouets premium pour chats exigeants",
+  "🛡️ Paiement sécurisé • Retours faciles"
+];
+
+const track = document.getElementById("catTickerTrack");
+
+function render(list){
+  return list.map(t =>
+    `<span class="cat-ticker__item">${t}<span class="cat-ticker__dot">•</span></span>`
+  ).join("");
+}
+
+track.innerHTML = render(items) + render(items);
+</script>
+
+<script>
+(function(){
+  const slides = document.querySelectorAll(".hero-slide");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const dotsWrap = document.getElementById("heroDots");
+
+  if(!slides.length) return;
+
+  let index = 0;
+  let timer = null;
+
+  // créer les dots
+  slides.forEach((_, i) => {
+    const dot = document.createElement("button");
+    dot.className = "hero-dot";
+    dot.type = "button";
+    dot.addEventListener("click", () => goTo(i));
+    dotsWrap.appendChild(dot);
+  });
+
+  const dots = dotsWrap.querySelectorAll(".hero-dot");
+
+  function render(){
+    slides.forEach((s, i) => s.classList.toggle("is-active", i === index));
+    dots.forEach((d, i) => d.classList.toggle("is-active", i === index));
+  }
+
+  function goTo(i){
+    index = (i + slides.length) % slides.length;
+    render();
+    restart();
+  }
+
+  function next(){ goTo(index + 1); }
+  function prev(){ goTo(index - 1); }
+
+  function start(){
+    timer = setInterval(next, 7000); // change toutes les 5s
+  }
+
+  function stop(){
+    if(timer) clearInterval(timer);
+    timer = null;
+  }
+
+  function restart(){
+    stop();
+    start();
+  }
+
+  prevBtn.addEventListener("click", prev);
+  nextBtn.addEventListener("click", next);
+
+  // pause si la souris est dessus (desktop)
+  const slider = document.querySelector(".hero-slider");
+  slider.addEventListener("mouseenter", stop);
+  slider.addEventListener("mouseleave", start);
+
+  render();
+  start();
+})();
+</script>
+
+<script>
+(function(){
+  function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+
+  function initEyes(){
+    const root = document.querySelector('[data-mm-eyes]');
+    if(!root) return;
+
+    const eyes = root.querySelectorAll('.mm-eye');
+    if(!eyes.length) return;
+
+    let mouseX = window.innerWidth/2;
+    let mouseY = 200;
+    let ticking = false;
+
+    function update(){
+      ticking = false;
+
+      eyes.forEach(eye => {
+        const r = eye.getBoundingClientRect();
+        const cx = r.left + r.width/2;
+        const cy = r.top + r.height/2;
+
+        const dx = mouseX - cx;
+        const dy = mouseY - cy;
+
+        const maxX = r.width * 0.18;
+        const maxY = r.height * 0.18;
+
+        const tx = clamp(dx * 0.07, -maxX, maxX);
+        const ty = clamp(dy * 0.07, -maxY, maxY);
+
+        eye.style.setProperty('--tx', tx + 'px');
+        eye.style.setProperty('--ty', ty + 'px');
+      });
+    }
+
+    function move(x,y){
+      mouseX = x;
+      mouseY = y;
+      if(!ticking){
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener('pointermove', e => move(e.clientX,e.clientY), {passive:true});
+    window.addEventListener('touchmove', e => {
+      if(!e.touches[0]) return;
+      move(e.touches[0].clientX,e.touches[0].clientY);
+    }, {passive:true});
+
+    update();
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', initEyes);
+  } else {
+    initEyes();
+  }
+})();
+</script>
+
+<script>
+const form = document.getElementById("newsletterForm");
+const message = document.getElementById("successMessage");
+
+const title = document.querySelector(".newsletter-title");
+const subtitle = document.querySelector(".newsletter-subtitle");
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  // cacher tout le contenu
+  title.style.display = "none";
+  subtitle.style.display = "none";
+  form.style.display = "none";
+
+  // afficher succès
+  message.style.display = "block";
+});
+</script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/header-account.js"></script>
+</body>
+</html>

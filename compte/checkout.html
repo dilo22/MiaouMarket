@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../style.css">
+  <title>Passer commande – Miaou Market</title>
+  <style>
+    .checkout-wrap { max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    .checkout-wrap h1 { margin-bottom: 24px; }
+    .compte-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    .addr-option { display: block; padding: 12px; border: 2px solid #eee; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+    .addr-option:hover, .addr-option.selected { border-color: #c6a27e; background: #faf8f5; }
+    .addr-option input { margin-right: 8px; }
+    .order-summary { list-style: none; padding: 0; margin: 0 0 16px; }
+    .order-summary li { padding: 8px 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+    .order-total { font-weight: 600; font-size: 18px; margin-top: 16px; }
+    .checkout-error { color: #c62828; margin-bottom: 16px; display: none; }
+    .checkout-success { color: #2e7d32; margin-bottom: 16px; display: none; }
+    button[type="submit"] { padding: 14px 24px; background: #1f2424; color: white; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="left"><img src="../img/loupe.png" alt="Recherche"></div>
+      <div class="logo"><a href="../index.html"><img src="../img/logo.png" alt="Logo Miaou Market"></a></div>
+      <div class="right">
+        <a href="index.html" class="header-account">Mon compte</a>
+        <a href="../panier.html" class="header-cart">Panier</a>
+      </div>
+    </div>
+    <nav class="menu">
+      <ul>
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="../catalogue.html">Catalogue</a></li>
+        <li><a href="../le_guide_miaou.html">Le guide Miaou</a></li>
+        <li><a href="../actualite.html">Actualité</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <div class="checkout-wrap">
+      <h1>Passer commande</h1>
+      <p class="checkout-error" id="checkoutError"></p>
+      <p class="checkout-success" id="checkoutSuccess"></p>
+      <div class="compte-card" id="cartSummary">
+        <h2>Récapitulatif</h2>
+        <ul class="order-summary" id="orderSummary"></ul>
+        <p class="order-total">Total : <span id="orderTotal">0,00</span> €</p>
+      </div>
+      <div class="compte-card" id="addrBlock">
+        <h2>Adresse de livraison</h2>
+        <div id="addrList"></div>
+        <p id="noAddress" style="display:none;">Aucune adresse. <a href="adresses.html">Ajouter une adresse</a>.</p>
+      </div>
+      <form id="checkoutForm">
+        <input type="hidden" name="shipping_address_id" id="shippingAddressId">
+        <button type="submit">Confirmer la commande</button>
+      </form>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-content">
+      <div><h3>Miaou Market</h3><p>Accessoires premium pour chats 🐾</p></div>
+      <div><h4>Liens utiles</h4><ul><li><a href="../catalogue.html">Catalogue</a></li><li><a href="../contact.html">Contact</a></li></ul></div>
+    </div>
+    <p class="copyright">© 2025 Miaou Market</p>
+  </footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/header-account.js"></script>
+  <script>
+    (function(){
+      var API = window.MIAOU_API || 'http://localhost:3000';
+      auth.getCurrentUser().then(function(user){
+        if (!user) { location.href = '../login.html?redirect=compte/checkout.html'; return; }
+        fetch(API + '/api/cart', { credentials: 'include' }).then(function(r){ return r.json(); }).then(function(items){
+          if (!items || items.length === 0) { document.getElementById('checkoutError').textContent = 'Votre panier est vide.'; document.getElementById('checkoutError').style.display = 'block'; return; }
+          var total = 0;
+          document.getElementById('orderSummary').innerHTML = items.map(function(i){ total += (i.price||0)*(i.quantity||1); return '<li><span>'+(i.name||i.product_id)+' x '+(i.quantity||1)+'</span><span>'+(i.price*(i.quantity||1)).toFixed(2)+' €</span></li>'; }).join('');
+          document.getElementById('orderTotal').textContent = total.toFixed(2);
+        });
+        fetch(API + '/api/users/me/addresses', { credentials: 'include' }).then(function(r){ return r.json(); }).then(function(addrs){
+          var list = document.getElementById('addrList');
+          var noAddr = document.getElementById('noAddress');
+          if (!addrs || addrs.length === 0) { list.innerHTML = ''; noAddr.style.display = 'block'; return; }
+          noAddr.style.display = 'none';
+          list.innerHTML = addrs.map(function(a){
+            return '<label class="addr-option"><input type="radio" name="addr" value="'+a.id+'"> '+a.street+', '+a.postal_code+' '+a.city+', '+a.country+'</label>';
+          }).join('');
+          var first = document.querySelector('input[name="addr"]');
+          if (first) { first.checked = true; document.getElementById('shippingAddressId').value = first.value; }
+          list.querySelectorAll('input[name="addr"]').forEach(function(radio){
+            radio.addEventListener('change', function(){ document.getElementById('shippingAddressId').value = this.value; });
+          });
+        });
+      });
+      document.getElementById('checkoutForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        var errEl = document.getElementById('checkoutError');
+        var okEl = document.getElementById('checkoutSuccess');
+        errEl.style.display = 'none';
+        okEl.style.display = 'none';
+        var addrId = document.getElementById('shippingAddressId').value || null;
+        fetch(API + '/api/orders', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ shipping_address_id: addrId ? parseInt(addrId,10) : null })
+        }).then(function(r){
+          if (!r.ok) return r.json().then(function(d){ throw d; });
+          return r.json();
+        }).then(function(o){
+          okEl.textContent = 'Commande créée. Redirection…';
+          okEl.style.display = 'block';
+          setTimeout(function(){ location.href = 'commande.html?id='+o.id; }, 1000);
+        }).catch(function(d){
+          errEl.textContent = (d&&d.message)||'Erreur lors de la commande';
+          errEl.style.display = 'block';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

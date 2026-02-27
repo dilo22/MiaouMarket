@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>Mon panier – Miaou Market</title>
+  <style>
+    .panier-section { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    .panier-section h1 { margin-bottom: 24px; }
+    .panier-empty { text-align: center; padding: 40px; color: #666; }
+    .panier-empty a { color: #1b1b1b; font-weight: 600; }
+    .panier-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .panier-table th, .panier-table td { padding: 16px; text-align: left; border-bottom: 1px solid #eee; }
+    .panier-table th { background: #f6f1ea; font-weight: 600; }
+    .panier-table img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
+    .panier-qty { display: inline-flex; align-items: center; gap: 8px; }
+    .panier-qty button { width: 32px; height: 32px; border: 1px solid #ccc; background: #f6f1ea; cursor: pointer; border-radius: 4px; }
+    .panier-qty span { min-width: 24px; text-align: center; }
+    .panier-remove { color: #c62828; cursor: pointer; text-decoration: underline; font-size: 14px; }
+    .panier-total { margin-top: 24px; text-align: right; font-size: 20px; font-weight: 600; }
+    .panier-actions { margin-top: 24px; display: flex; gap: 16px; flex-wrap: wrap; }
+    .panier-actions a, .panier-actions button { padding: 14px 24px; border-radius: 10px; text-decoration: none; font-size: 16px; cursor: pointer; border: none; }
+    .panier-actions .btn-secondary { background: #f6f1ea; color: #1b1b1b; }
+    .panier-actions .btn-primary { background: #1f2424; color: white; }
+    .panier-login { margin-top: 20px; padding: 16px; background: #fff3e0; border-radius: 8px; }
+    .panier-login a { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="left"><img src="img/loupe.png" alt="Recherche"></div>
+      <div class="logo"><a href="index.html"><img src="img/logo.png" alt="Logo Miaou Market"></a></div>
+      <div class="right">
+        <select class="currency"><option>EUR €</option></select>
+        <select class="language"><option>Français</option></select>
+        <a href="compte/index.html" class="header-account">Compte</a>
+        <a href="panier.html" class="header-cart">Panier</a>
+      </div>
+    </div>
+    <nav class="menu">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="catalogue.html">Catalogue</a></li>
+        <li><a href="le_guide_miaou.html">Le guide Miaou</a></li>
+        <li><a href="actualite.html">Actualité</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <section class="panier-section">
+      <h1>Mon panier</h1>
+      <div id="panierEmpty" class="panier-empty" style="display:none;">
+        <p>Votre panier est vide.</p>
+        <p><a href="catalogue.html">Voir le catalogue</a></p>
+      </div>
+      <div id="panierContent" style="display:none;">
+        <table class="panier-table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Prix unit.</th>
+              <th>Quantité</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="panierBody"></tbody>
+        </table>
+        <p class="panier-total">Total : <span id="panierTotal">0,00</span> €</p>
+        <div class="panier-login" id="panierLoginHint" style="display:none;">
+          <a href="login.html?redirect=panier.html">Connectez-vous</a> pour enregistrer votre panier et passer commande.
+        </div>
+        <div class="panier-actions" id="panierActions">
+          <a href="catalogue.html" class="btn-secondary">Continuer mes achats</a>
+          <button type="button" class="btn-primary" id="btnCheckout" style="display:none;">Passer commande</button>
+        </div>
+      </div>
+      <p id="panierLoading">Chargement du panier…</p>
+    </section>
+  </main>
+  <footer>
+    <div class="footer-content">
+      <div><h3>Miaou Market</h3><p>Accessoires premium pour chats 🐾</p></div>
+      <div><h4>Liens utiles</h4><ul><li><a href="catalogue.html">Catalogue</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    </div>
+    <p class="copyright">© 2025 Miaou Market</p>
+  </footer>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/header-account.js"></script>
+  <script>
+    (function(){
+      function render(){
+        cart.getCart().then(function(items){
+          document.getElementById('panierLoading').style.display = 'none';
+          if (!items || items.length === 0) {
+            document.getElementById('panierEmpty').style.display = 'block';
+            document.getElementById('panierContent').style.display = 'none';
+            return;
+          }
+          document.getElementById('panierEmpty').style.display = 'none';
+          document.getElementById('panierContent').style.display = 'block';
+          var total = 0;
+          var tbody = document.getElementById('panierBody');
+          tbody.innerHTML = items.map(function(it){
+            var pid = it.product_id || it.id;
+            var qty = it.quantity || 1;
+            var price = it.price || 0;
+            var lineTotal = price * qty;
+            total += lineTotal;
+            var img = (it.cover ? '<img src="'+it.cover+'" alt="">' : '');
+            return '<tr data-product-id="'+pid+'">' +
+              '<td>'+img+' <strong>'+(it.name||pid)+'</strong></td>' +
+              '<td>'+price.toFixed(2)+' €</td>' +
+              '<td class="panier-qty">' +
+                '<button type="button" class="qty-minus">−</button><span>'+qty+'</span><button type="button" class="qty-plus">+</button>' +
+              '</td>' +
+              '<td>'+lineTotal.toFixed(2)+' €</td>' +
+              '<td><button type="button" class="panier-remove">Supprimer</button></td></tr>';
+          }).join('');
+          document.getElementById('panierTotal').textContent = total.toFixed(2);
+
+          auth.getCurrentUser().then(function(user){
+            document.getElementById('panierLoginHint').style.display = user ? 'none' : 'block';
+            document.getElementById('btnCheckout').style.display = user ? 'block' : 'none';
+          });
+
+          tbody.querySelectorAll('.qty-minus').forEach(function(btn){
+            btn.addEventListener('click', function(){
+              var row = btn.closest('tr');
+              var pid = row.dataset.productId;
+              var span = row.querySelector('.panier-qty span');
+              var q = Math.max(0, parseInt(span.textContent,10)-1);
+              cart.setQuantity(pid, q).then(render);
+            });
+          });
+          tbody.querySelectorAll('.qty-plus').forEach(function(btn){
+            btn.addEventListener('click', function(){
+              var row = btn.closest('tr');
+              var pid = row.dataset.productId;
+              var span = row.querySelector('.panier-qty span');
+              var q = parseInt(span.textContent,10)+1;
+              cart.setQuantity(pid, q).then(render);
+            });
+          });
+          tbody.querySelectorAll('.panier-remove').forEach(function(btn){
+            btn.addEventListener('click', function(){
+              var pid = btn.closest('tr').dataset.productId;
+              cart.removeItem(pid).then(render);
+            });
+          });
+        });
+      }
+
+      document.getElementById('btnCheckout').addEventListener('click', function(){
+        location.href = 'compte/checkout.html';
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

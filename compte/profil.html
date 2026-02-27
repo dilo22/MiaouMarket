@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../style.css">
+  <title>Mon profil – Miaou Market</title>
+  <style>
+    .compte-layout { display: flex; gap: 40px; max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    .compte-nav { flex: 0 0 200px; }
+    .compte-nav ul { list-style: none; padding: 0; margin: 0; }
+    .compte-nav a { display: block; padding: 12px 0; color: #1b1b1b; text-decoration: none; border-bottom: 1px solid rgba(0,0,0,0.1); }
+    .compte-nav a:hover { text-decoration: underline; }
+    .compte-content { flex: 1; }
+    .compte-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    .compte-card h2 { margin: 0 0 16px; font-size: 22px; }
+    .form-row { margin-bottom: 16px; }
+    .form-row label { display: block; margin-bottom: 6px; font-weight: 500; }
+    .form-row input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; }
+    .profil-success { color: #2e7d32; margin-top: 12px; display: none; }
+    .profil-error { color: #c62828; margin-top: 12px; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="left"><img src="../img/loupe.png" alt="Recherche"></div>
+      <div class="logo"><a href="../index.html"><img src="../img/logo.png" alt="Logo Miaou Market"></a></div>
+      <div class="right">
+        <a href="index.html" class="header-account">Mon compte</a>
+        <a href="../panier.html" class="header-cart">Panier</a>
+      </div>
+    </div>
+    <nav class="menu">
+      <ul>
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="../catalogue.html">Catalogue</a></li>
+        <li><a href="../le_guide_miaou.html">Le guide Miaou</a></li>
+        <li><a href="../actualite.html">Actualité</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <div class="compte-layout">
+      <nav class="compte-nav">
+        <ul>
+          <li><a href="index.html">Tableau de bord</a></li>
+          <li><a href="profil.html" class="active">Informations du compte</a></li>
+          <li><a href="adresses.html">Adresses de livraison</a></li>
+          <li><a href="commandes.html">Historique des commandes</a></li>
+          <li><a href="#" id="logoutLink">Déconnexion</a></li>
+        </ul>
+      </nav>
+      <div class="compte-content">
+        <div class="compte-card">
+          <h2>Modifier mes informations</h2>
+          <p class="profil-success" id="profilSuccess">Modifications enregistrées.</p>
+          <p class="profil-error" id="profilError"></p>
+          <form id="profilForm">
+            <div class="form-row">
+              <label>Nom</label>
+              <input type="text" name="name" id="profilName" required>
+            </div>
+            <div class="form-row">
+              <label>Email</label>
+              <input type="email" name="email" id="profilEmail" required>
+            </div>
+            <div class="form-row">
+              <label>Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+              <input type="password" name="password" id="profilPassword" placeholder="6 caractères minimum">
+            </div>
+            <div class="form-row">
+              <label>Confirmer le mot de passe</label>
+              <input type="password" name="passwordConfirm" id="profilPasswordConfirm" placeholder="Identique au champ ci-dessus">
+            </div>
+            <button type="submit" class="contact-form button">Enregistrer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-content">
+      <div><h3>Miaou Market</h3><p>Accessoires premium pour chats 🐾</p></div>
+      <div><h4>Liens utiles</h4><ul><li><a href="../catalogue.html">Catalogue</a></li><li><a href="../contact.html">Contact</a></li></ul></div>
+    </div>
+    <p class="copyright">© 2025 Miaou Market</p>
+  </footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/header-account.js"></script>
+  <script>
+    (function(){
+      auth.getCurrentUser().then(function(user){
+        if (!user) { location.href = '../login.html?redirect=compte/profil.html'; return; }
+        document.getElementById('profilName').value = user.name || '';
+        document.getElementById('profilEmail').value = user.email || '';
+      });
+      document.getElementById('logoutLink').addEventListener('click', function(e){ e.preventDefault(); auth.logout().then(function(){ location.href = '../index.html'; }); });
+      document.getElementById('profilForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        var success = document.getElementById('profilSuccess');
+        var err = document.getElementById('profilError');
+        success.style.display = 'none';
+        err.style.display = 'none';
+        var pwd = document.getElementById('profilPassword').value;
+        var pwd2 = document.getElementById('profilPasswordConfirm').value;
+        if (pwd && pwd !== pwd2) { err.textContent = 'Les mots de passe ne correspondent pas.'; err.style.display = 'block'; return; }
+        var data = { name: document.getElementById('profilName').value.trim(), email: document.getElementById('profilEmail').value.trim() };
+        if (pwd.length >= 6) data.password = pwd;
+        auth.updateProfile(data).then(function(){ success.style.display = 'block'; }).catch(function(r){ err.textContent = (r && r.message) || 'Erreur'; err.style.display = 'block'; });
+      });
+    })();
+  </script>
+</body>
+</html>

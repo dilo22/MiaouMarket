@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../style.css">
+  <title>Détail commande – Miaou Market</title>
+  <style>
+    .compte-layout { display: flex; gap: 40px; max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    .compte-nav { flex: 0 0 200px; }
+    .compte-nav ul { list-style: none; padding: 0; margin: 0; }
+    .compte-nav a { display: block; padding: 12px 0; color: #1b1b1b; text-decoration: none; border-bottom: 1px solid rgba(0,0,0,0.1); }
+    .compte-content { flex: 1; }
+    .compte-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    .compte-card h2 { margin: 0 0 16px; font-size: 22px; }
+    .order-detail-table { width: 100%; border-collapse: collapse; }
+    .order-detail-table th, .order-detail-table td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+    .order-total { font-weight: 600; margin-top: 16px; }
+    .order-address { margin-top: 16px; padding: 12px; background: #f6f1ea; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="left"><img src="../img/loupe.png" alt="Recherche"></div>
+      <div class="logo"><a href="../index.html"><img src="../img/logo.png" alt="Logo Miaou Market"></a></div>
+      <div class="right">
+        <a href="index.html" class="header-account">Mon compte</a>
+        <a href="../panier.html" class="header-cart">Panier</a>
+      </div>
+    </div>
+    <nav class="menu">
+      <ul>
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="../catalogue.html">Catalogue</a></li>
+        <li><a href="../le_guide_miaou.html">Le guide Miaou</a></li>
+        <li><a href="../actualite.html">Actualité</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <div class="compte-layout">
+      <nav class="compte-nav">
+        <ul>
+          <li><a href="index.html">Tableau de bord</a></li>
+          <li><a href="profil.html">Informations du compte</a></li>
+          <li><a href="adresses.html">Adresses de livraison</a></li>
+          <li><a href="commandes.html">Historique des commandes</a></li>
+          <li><a href="#" id="logoutLink">Déconnexion</a></li>
+        </ul>
+      </nav>
+      <div class="compte-content">
+        <div class="compte-card" id="orderDetail">
+          <p>Chargement…</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-content">
+      <div><h3>Miaou Market</h3><p>Accessoires premium pour chats 🐾</p></div>
+      <div><h4>Liens utiles</h4><ul><li><a href="../catalogue.html">Catalogue</a></li><li><a href="../contact.html">Contact</a></li></ul></div>
+    </div>
+    <p class="copyright">© 2025 Miaou Market</p>
+  </footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/header-account.js"></script>
+  <script>
+    (function(){
+      var API = window.MIAOU_API || 'http://localhost:3000';
+      var id = new URLSearchParams(location.search).get('id');
+      document.getElementById('logoutLink').addEventListener('click', function(e){ e.preventDefault(); auth.logout().then(function(){ location.href = '../index.html'; }); });
+      if (!id) { document.getElementById('orderDetail').innerHTML = '<p>Commande introuvable.</p>'; return; }
+      auth.getCurrentUser().then(function(user){
+        if (!user) { location.href = '../login.html?redirect=compte/commande.html?id='+id; return; }
+        fetch(API + '/api/orders/'+id, { credentials: 'include' }).then(function(r){
+          if (!r.ok) { document.getElementById('orderDetail').innerHTML = '<p>Commande introuvable.</p>'; return null; }
+          return r.json();
+        }).then(function(o){
+          if (!o) return;
+          var itemsRows = (o.items||[]).map(function(i){ return '<tr><td>'+i.name+'</td><td>'+i.quantity+'</td><td>'+i.price.toFixed(2)+' €</td><td>'+(i.price*i.quantity).toFixed(2)+' €</td></tr>'; }).join('');
+          var addr = o.address ? '<div class="order-address"><strong>Adresse de livraison</strong><p>'+o.address.street+'</p><p>'+o.address.postal_code+' '+o.address.city+'</p><p>'+o.address.country+'</p></div>' : '';
+          var date = o.created_at ? new Date(o.created_at).toLocaleDateString('fr-FR') : '';
+          document.getElementById('orderDetail').innerHTML = '<h2>Commande '+o.id+'</h2><p>Date : '+date+' – Statut : '+o.status+'</p>' +
+            '<table class="order-detail-table"><thead><tr><th>Produit</th><th>Qté</th><th>Prix unit.</th><th>Total</th></tr></thead><tbody>'+itemsRows+'</tbody></table>' +
+            '<p class="order-total">Total : '+o.total.toFixed(2)+' €</p>'+addr+'<p><a href="commandes.html">← Retour aux commandes</a></p>';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../style.css">
+  <title>Mes adresses – Miaou Market</title>
+  <style>
+    .compte-layout { display: flex; gap: 40px; max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    .compte-nav { flex: 0 0 200px; }
+    .compte-nav ul { list-style: none; padding: 0; margin: 0; }
+    .compte-nav a { display: block; padding: 12px 0; color: #1b1b1b; text-decoration: none; border-bottom: 1px solid rgba(0,0,0,0.1); }
+    .compte-nav a:hover { text-decoration: underline; }
+    .compte-content { flex: 1; }
+    .compte-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    .compte-card h2 { margin: 0 0 16px; font-size: 22px; }
+    .addr-list { list-style: none; padding: 0; margin: 0; }
+    .addr-item { padding: 16px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start; }
+    .addr-item p { margin: 4px 0; }
+    .addr-actions { display: flex; gap: 8px; }
+    .addr-actions button { padding: 8px 12px; cursor: pointer; border-radius: 6px; border: 1px solid #ccc; background: #f6f1ea; }
+    .addr-actions button.delete { background: #ffebee; border-color: #e57373; }
+    .addr-form { display: none; margin-top: 20px; }
+    .addr-form.visible { display: block; }
+    .form-row { margin-bottom: 12px; }
+    .form-row input { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; }
+    .msg { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="left"><img src="../img/loupe.png" alt="Recherche"></div>
+      <div class="logo"><a href="../index.html"><img src="../img/logo.png" alt="Logo Miaou Market"></a></div>
+      <div class="right">
+        <a href="index.html" class="header-account">Mon compte</a>
+        <a href="../panier.html" class="header-cart">Panier</a>
+      </div>
+    </div>
+    <nav class="menu">
+      <ul>
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="../catalogue.html">Catalogue</a></li>
+        <li><a href="../le_guide_miaou.html">Le guide Miaou</a></li>
+        <li><a href="../actualite.html">Actualité</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <div class="compte-layout">
+      <nav class="compte-nav">
+        <ul>
+          <li><a href="index.html">Tableau de bord</a></li>
+          <li><a href="profil.html">Informations du compte</a></li>
+          <li><a href="adresses.html" class="active">Adresses de livraison</a></li>
+          <li><a href="commandes.html">Historique des commandes</a></li>
+          <li><a href="#" id="logoutLink">Déconnexion</a></li>
+        </ul>
+      </nav>
+      <div class="compte-content">
+        <div class="compte-card">
+          <h2>Mes adresses</h2>
+          <p class="msg" id="addrMsg" style="display:none;"></p>
+          <ul class="addr-list" id="addrList"></ul>
+          <button type="button" id="btnNewAddr">+ Nouvelle adresse</button>
+          <div class="addr-form" id="addrForm">
+            <h3 id="addrFormTitle">Nouvelle adresse</h3>
+            <form id="addrFormFields">
+              <input type="hidden" id="addrId">
+              <div class="form-row"><input type="text" id="addrLabel" placeholder="Libellé (ex: Maison)"></div>
+              <div class="form-row"><input type="text" id="addrStreet" placeholder="Rue et numéro *" required></div>
+              <div class="form-row"><input type="text" id="addrCity" placeholder="Ville *" required></div>
+              <div class="form-row"><input type="text" id="addrPostal" placeholder="Code postal *" required></div>
+              <div class="form-row"><input type="text" id="addrCountry" placeholder="Pays" value="France"></div>
+              <button type="submit">Enregistrer</button>
+              <button type="button" id="addrCancel">Annuler</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-content">
+      <div><h3>Miaou Market</h3><p>Accessoires premium pour chats 🐾</p></div>
+      <div><h4>Liens utiles</h4><ul><li><a href="../catalogue.html">Catalogue</a></li><li><a href="../contact.html">Contact</a></li></ul></div>
+    </div>
+    <p class="copyright">© 2025 Miaou Market</p>
+  </footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/header-account.js"></script>
+  <script>
+    (function(){
+      var API = window.MIAOU_API || 'http://localhost:3000';
+      function api(path, opts){ return fetch(API + path, { credentials: 'include', ...opts }); }
+      auth.getCurrentUser().then(function(user){ if (!user) location.href = '../login.html?redirect=compte/adresses.html'; });
+      document.getElementById('logoutLink').addEventListener('click', function(e){ e.preventDefault(); auth.logout().then(function(){ location.href = '../index.html'; }); });
+
+      function loadAddresses(){
+        api('/api/users/me/addresses').then(function(r){ return r.json(); }).then(function(list){
+          var ul = document.getElementById('addrList');
+          ul.innerHTML = list.length ? list.map(function(a){
+            return '<li class="addr-item" data-id="'+a.id+'">' +
+              '<div><p><strong>'+(a.label||'Adresse')+'</strong></p><p>'+a.street+'</p><p>'+a.postal_code+' '+a.city+'</p><p>'+a.country+'</p></div>' +
+              '<div class="addr-actions"><button type="button" class="edit-addr">Modifier</button><button type="button" class="delete delete-addr">Supprimer</button></div></li>';
+          }).join('') : '<li>Aucune adresse. Cliquez sur "Nouvelle adresse".</li>';
+          ul.querySelectorAll('.edit-addr').forEach(function(btn){
+            btn.addEventListener('click', function(){ var li = btn.closest('.addr-item'); openForm(li.dataset.id); });
+          });
+          ul.querySelectorAll('.delete-addr').forEach(function(btn){
+            btn.addEventListener('click', function(){ var li = btn.closest('.addr-item'); if(confirm('Supprimer cette adresse ?')) api('/api/users/me/addresses/'+li.dataset.id, { method: 'DELETE' }).then(function(){ loadAddresses(); showMsg('Adresse supprimée.'); }); });
+          });
+        });
+      }
+
+      function openForm(id){
+        var form = document.getElementById('addrForm');
+        var title = document.getElementById('addrFormTitle');
+        document.getElementById('addrId').value = id || '';
+        if(id){
+          api('/api/users/me/addresses/'+id).then(function(r){ return r.json(); }).then(function(a){
+            document.getElementById('addrLabel').value = a.label || '';
+            document.getElementById('addrStreet').value = a.street || '';
+            document.getElementById('addrCity').value = a.city || '';
+            document.getElementById('addrPostal').value = a.postal_code || '';
+            document.getElementById('addrCountry').value = a.country || 'France';
+            form.classList.add('visible');
+            title.textContent = 'Modifier l\'adresse';
+          });
+        } else {
+          document.getElementById('addrFormFields').reset();
+          document.getElementById('addrCountry').value = 'France';
+          form.classList.add('visible');
+          title.textContent = 'Nouvelle adresse';
+        }
+      }
+
+      function showMsg(t, isErr){ var el = document.getElementById('addrMsg'); el.textContent = t; el.style.display = 'block'; el.style.color = isErr ? '#c62828' : '#2e7d32'; }
+
+      document.getElementById('btnNewAddr').addEventListener('click', function(){ openForm(null); });
+      document.getElementById('addrCancel').addEventListener('click', function(){ document.getElementById('addrForm').classList.remove('visible'); });
+      document.getElementById('addrFormFields').addEventListener('submit', function(e){
+        e.preventDefault();
+        var id = document.getElementById('addrId').value;
+        var body = {
+          label: document.getElementById('addrLabel').value.trim() || null,
+          street: document.getElementById('addrStreet').value.trim(),
+          city: document.getElementById('addrCity').value.trim(),
+          postal_code: document.getElementById('addrPostal').value.trim(),
+          country: document.getElementById('addrCountry').value.trim() || 'France'
+        };
+        var url = id ? '/api/users/me/addresses/'+id : '/api/users/me/addresses';
+        var opts = { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+        api(url, opts).then(function(r){ if(!r.ok) return r.json().then(function(d){ throw d; }); return r.json(); })
+          .then(function(){ document.getElementById('addrForm').classList.remove('visible'); loadAddresses(); showMsg('Adresse enregistrée.'); })
+          .catch(function(d){ showMsg((d&&d.message)||'Erreur', true); });
+      });
+
+      loadAddresses();
+    })();
+  </script>
+</body>
+</html>

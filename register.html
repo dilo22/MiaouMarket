@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>Inscription – Miaou Market</title>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="left"><img src="img/loupe.png" alt="Recherche"></div>
+      <div class="logo"><a href="index.html"><img src="img/logo.png" alt="Logo Miaou Market"></a></div>
+      <div class="right">
+        <select class="currency"><option>EUR €</option><option>USD $</option><option>GBP £</option></select>
+        <select class="language"><option>Français</option><option>English</option><option>العربية</option></select>
+        <a href="compte/index.html" class="header-account">Compte</a>
+        <a href="panier.html" class="header-cart">Panier</a>
+      </div>
+    </div>
+    <nav class="menu">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="catalogue.html">Catalogue</a></li>
+        <li><a href="le_guide_miaou.html">Le guide Miaou</a></li>
+        <li><a href="actualite.html">Actualité</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <section class="contact">
+      <h1 class="contact-title">Inscription</h1>
+      <p class="auth-error" id="authError" style="display:none; color:#c62828;"></p>
+      <form class="contact-form" id="registerForm">
+        <input type="text" name="name" placeholder="Nom *" required>
+        <div class="row">
+          <input type="email" name="email" placeholder="Email *" required>
+          <input type="password" name="password" placeholder="Mot de passe (6 caractères min) *" required minlength="6">
+        </div>
+        <input type="password" name="passwordConfirm" placeholder="Confirmer le mot de passe *" required minlength="6">
+        <button type="submit">Créer mon compte</button>
+      </form>
+      <p style="margin-top:20px;">Déjà inscrit ? <a href="login.html">Se connecter</a></p>
+    </section>
+  </main>
+  <footer>
+    <div class="footer-content">
+      <div><h3>Miaou Market</h3><p>Accessoires premium pour chats 🐾</p></div>
+      <div><h4>Liens utiles</h4><ul><li><a href="catalogue.html">Catalogue</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div><h4>Newsletter</h4><input type="email" placeholder="Votre email"><button>S'inscrire</button></div>
+    </div>
+    <p class="copyright">© 2025 Miaou Market</p>
+  </footer>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/header-account.js"></script>
+  <script>
+    (function(){
+      const form = document.getElementById('registerForm');
+      const errEl = document.getElementById('authError');
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        errEl.style.display = 'none';
+        const name = form.name.value.trim();
+        const email = form.email.value.trim();
+        const password = form.password.value;
+        const confirm = form.passwordConfirm.value;
+        if (password !== confirm) {
+          errEl.textContent = 'Les deux mots de passe ne correspondent pas.';
+          errEl.style.display = 'block';
+          return;
+        }
+        if (password.length < 6) {
+          errEl.textContent = 'Le mot de passe doit contenir au moins 6 caractères.';
+          errEl.style.display = 'block';
+          return;
+        }
+        auth.register(name, email, password)
+          .then(function(){
+            return cart.mergeGuestCart();
+          })
+          .then(function(){
+            location.href = 'compte/index.html';
+          })
+          .catch(function(res){
+            errEl.textContent = (res && res.message) || 'Erreur lors de l\'inscription';
+            errEl.style.display = 'block';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

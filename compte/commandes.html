@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../style.css">
+  <title>Mes commandes – Miaou Market</title>
+  <style>
+    .compte-layout { display: flex; gap: 40px; max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    .compte-nav { flex: 0 0 200px; }
+    .compte-nav ul { list-style: none; padding: 0; margin: 0; }
+    .compte-nav a { display: block; padding: 12px 0; color: #1b1b1b; text-decoration: none; border-bottom: 1px solid rgba(0,0,0,0.1); }
+    .compte-nav a:hover { text-decoration: underline; }
+    .compte-content { flex: 1; }
+    .compte-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    .compte-card h2 { margin: 0 0 16px; font-size: 22px; }
+    .order-list { list-style: none; padding: 0; margin: 0; }
+    .order-item { padding: 16px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 12px; }
+    .order-item a { color: #1b1b1b; text-decoration: none; font-weight: 500; }
+    .order-item a:hover { text-decoration: underline; }
+    .order-meta { color: #666; font-size: 14px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="left"><img src="../img/loupe.png" alt="Recherche"></div>
+      <div class="logo"><a href="../index.html"><img src="../img/logo.png" alt="Logo Miaou Market"></a></div>
+      <div class="right">
+        <a href="index.html" class="header-account">Mon compte</a>
+        <a href="../panier.html" class="header-cart">Panier</a>
+      </div>
+    </div>
+    <nav class="menu">
+      <ul>
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="../catalogue.html">Catalogue</a></li>
+        <li><a href="../le_guide_miaou.html">Le guide Miaou</a></li>
+        <li><a href="../actualite.html">Actualité</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <div class="compte-layout">
+      <nav class="compte-nav">
+        <ul>
+          <li><a href="index.html">Tableau de bord</a></li>
+          <li><a href="profil.html">Informations du compte</a></li>
+          <li><a href="adresses.html">Adresses de livraison</a></li>
+          <li><a href="commandes.html" class="active">Historique des commandes</a></li>
+          <li><a href="#" id="logoutLink">Déconnexion</a></li>
+        </ul>
+      </nav>
+      <div class="compte-content">
+        <div class="compte-card">
+          <h2>Historique des commandes</h2>
+          <ul class="order-list" id="orderList"></ul>
+          <p id="orderEmpty" style="display:none;">Aucune commande pour le moment.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-content">
+      <div><h3>Miaou Market</h3><p>Accessoires premium pour chats 🐾</p></div>
+      <div><h4>Liens utiles</h4><ul><li><a href="../catalogue.html">Catalogue</a></li><li><a href="../contact.html">Contact</a></li></ul></div>
+    </div>
+    <p class="copyright">© 2025 Miaou Market</p>
+  </footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/header-account.js"></script>
+  <script>
+    (function(){
+      var API = window.MIAOU_API || 'http://localhost:3000';
+      auth.getCurrentUser().then(function(user){
+        if (!user) { location.href = '../login.html?redirect=compte/commandes.html'; return; }
+        fetch(API + '/api/orders', { credentials: 'include' }).then(function(r){ return r.json(); }).then(function(orders){
+          var list = document.getElementById('orderList');
+          var empty = document.getElementById('orderEmpty');
+          if (!orders.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+          empty.style.display = 'none';
+          list.innerHTML = orders.map(function(o){
+            var date = o.created_at ? new Date(o.created_at).toLocaleDateString('fr-FR') : '';
+            return '<li class="order-item"><a href="commande.html?id='+o.id+'">Commande '+o.id+'</a><p class="order-meta">'+date+' – '+o.total.toFixed(2)+' € – '+o.status+'</p></li>';
+          }).join('');
+        });
+      });
+      document.getElementById('logoutLink').addEventListener('click', function(e){ e.preventDefault(); auth.logout().then(function(){ location.href = '../index.html'; }); });
+    })();
+  </script>
+</body>
+</html>
